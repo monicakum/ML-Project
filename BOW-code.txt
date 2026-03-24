@@ -1,0 +1,102 @@
+
+import pandas as pd
+data = pd.read_csv("sms.csv")
+data.head(5)
+label	text
+0	ham	Hey RAV!! Are we still meeting @ 6pm today??? ...
+1	spam	CONGRATULATIONS!!! You have WON a FREE iPhone ...
+2	ham	Rose, can you pls send me the project report b...
+3	spam	URGENT!!! Your bank account is suspended!!! Ve...
+4	ham	Hey!!! I'm running late today :( Traffic is cr...
+import spacy
+!python3 -m spacy download en_core_web_lg
+Collecting en-core-web-lg==3.8.0
+  Downloading https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl (400.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 400.7/400.7 MB 10.8 MB/s  0:00:37:00:0100:02
+
+[notice] A new release of pip is available: 25.3 -> 26.0.1
+[notice] To update, run: pip install --upgrade pip
+✔ Download and installation successful
+You can now load the package via spacy.load('en_core_web_lg')
+nlp = spacy.load("en_core_web_lg")
+def dataprocessing(text):
+    doc = nlp(text)
+    tokens = []
+    for token in doc:
+        if token.is_stop:
+            continue
+        if token.is_punct:
+            continue
+        tokens.append(token.lemma_.lower())
+    return " ".join(tokens)
+data['text'] = data["text"].apply(dataprocessing)
+        
+        
+data.head(5)
+label	text
+0	ham	hey rav meet 6 pm today bring document laptop ...
+1	spam	congratulation win free iphone 15 worth $ 999 ...
+2	ham	rose pls send project report 5 pm need review ...
+3	spam	urgent bank account suspend verify immediately...
+4	ham	hey run late today traffic crazyyyy reach offi...
+from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(data['text'], data['label'], test_size=0.2, random_state=42)
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+data['label'] = le.fit_transform(data['label'])
+from sklearn.feature_extraction.text import CountVectorizer
+vectorizer = CountVectorizer()
+X_train_vec = vectorizer.fit_transform(X_train)
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+y_train_enc = le.fit_transform(y_train)
+y_test_enc = le.transform(y_test)
+X_test_vec = vectorizer.transform(X_test)
+from sklearn.svm import LinearSVC
+model = LinearSVC()
+model.fit(X_train_vec,y_train_enc )
+LinearSVC()
+In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook.
+On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.
+y_predict = model.predict(X_test_vec)
+y_predict
+array([1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1])
+X_train_vec
+<41x167 sparse matrix of type '<class 'numpy.int64'>'
+	with 381 stored elements in Compressed Sparse Row format>
+vectorizer.get_feature_names_out()
+array(['000', '07045612389', '08098765432', '09012345678', '10', '15',
+       '20', '200', '30am', '5000', '80090', '999', 'account', 'act',
+       'afternoon', 'alert', 'amazon', 'amazongiftbonus', 'appreciate',
+       'area', 'asap', 'assignment', 'atm', 'available', 'avoid',
+       'awesome', 'bank', 'block', 'bring', 'bro', 'bug', 'buy', 'cable',
+       'card', 'cash', 'catch', 'charger', 'chat', 'check', 'claim',
+       'class', 'clean', 'click', 'code', 'coffee', 'com',
+       'congratulation', 'consultation', 'crazyyyy', 'customer',
+       'dataset', 'datingnow', 'datum', 'deactivate', 'deal', 'dear',
+       'detail', 'dial', 'document', 'email', 'evening', 'exclusive',
+       'expire', 'fi', 'final', 'forget', 'free', 'freegift', 'gift',
+       'github', 'gym', 'hawaii', 'hdmi', 'hear', 'help', 'hey', 'hi',
+       'hot', 'http', 'immediately', 'instantly', 'insurance', 'iphone',
+       'join', 'know', 'kyc', 'laptop', 'late', 'learning', 'lecture',
+       'let', 'limited', 'locked', 'login', 'lottery', 'low', 'machine',
+       'maybe', 'meet', 'meeting', 'minute', 'miss', 'mobile', 'model',
+       'movie', 'need', 'net', 'new', 'nlp', 'number', 'offer', 'office',
+       'pack', 'paypal', 'plan', 'pls', 'pm', 'preprocessing',
+       'presentation', 'project', 'push', 'rate', 'rav', 'reach',
+       'remember', 'reply', 'report', 'review', 'reward', 'rose', 'run',
+       'sale', 'saturday', 'sci', 'secure', 'security', 'select', 'send',
+       'session', 'share', 'single', 'slide', 'start', 'step',
+       'superdiscount', 'suspend', 'thank', 'ticket', 'today', 'tomorrow',
+       'tonight', 'traffic', 'training', 'update', 'urgent', 'usd',
+       'vacation', 'verify', 'visit', 'warning', 'weekend', 'win',
+       'winner', 'workshop', 'worth', 'www', 'yesterday'], dtype=object)
+X_train_vec.toarray()
+array([[0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 1],
+       ...,
+       [0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 1]])
+ 

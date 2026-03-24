@@ -1,0 +1,219 @@
+
+import pandas as pd
+data = pd.read_csv("sms.csv")
+data.shape
+(52, 2)
+data.head(5)
+label	text
+0	ham	Hey RAV!! Are we still meeting @ 6pm today??? ...
+1	spam	CONGRATULATIONS!!! You have WON a FREE iPhone ...
+2	ham	Rose, can you pls send me the project report b...
+3	spam	URGENT!!! Your bank account is suspended!!! Ve...
+4	ham	Hey!!! I'm running late today :( Traffic is cr...
+data.info()
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 52 entries, 0 to 51
+Data columns (total 2 columns):
+ #   Column  Non-Null Count  Dtype 
+---  ------  --------------  ----- 
+ 0   label   52 non-null     object
+ 1   text    52 non-null     object
+dtypes: object(2)
+memory usage: 964.0+ bytes
+data['label'].unique()
+array(['ham', 'spam'], dtype=object)
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+data['label'] = le.fit_transform(data['label'])
+data.head(5)
+label	text
+0	0	Hey RAV!! Are we still meeting @ 6pm today??? ...
+1	1	CONGRATULATIONS!!! You have WON a FREE iPhone ...
+2	0	Rose, can you pls send me the project report b...
+3	1	URGENT!!! Your bank account is suspended!!! Ve...
+4	0	Hey!!! I'm running late today :( Traffic is cr...
+import spacy
+!python3 -m spacy download en_core_web_lg
+Collecting en-core-web-lg==3.8.0
+  Downloading https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl (400.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 400.7/400.7 MB 10.1 MB/s  0:00:39:00:0100:02
+
+[notice] A new release of pip is available: 25.3 -> 26.0.1
+[notice] To update, run: pip install --upgrade pip
+✔ Download and installation successful
+You can now load the package via spacy.load('en_core_web_lg')
+nlp = spacy.load("en_core_web_lg")
+doc = nlp(data["text"][0])
+for token in doc:
+    print (token.text)
+Hey
+RAV
+!
+!
+Are
+we
+still
+meeting
+@
+6
+pm
+today
+?
+?
+?
+I
+will
+bring
+the
+documents
+&
+laptop
+.
+Let
+me
+know
+ASAP
+!
+!
+len(doc)
+29
+def dataprocessing(text):
+    doc = nlp(text)
+    tokens = []
+    for token in doc:
+        if token.is_stop:
+            continue
+        if token.is_punct:
+            continue
+        tokens.append(token.lemma_.lower())
+    return " ".join(tokens)
+    
+        
+        
+response = dataprocessing(data["text"][0])
+response
+'hey rav meet 6 pm today bring document laptop let know asap'
+data["text"][0]
+'Hey RAV!! Are we still meeting @ 6pm today??? I will bring the documents & laptop. Let me know ASAP!!'
+data['text'] = data["text"].apply(dataprocessing)
+data.head(5)
+label	text
+0	0	hey rav meet 6 pm today bring document laptop ...
+1	1	congratulation win free iphone 15 worth $ 999 ...
+2	0	rose pls send project report 5 pm need review ...
+3	1	urgent bank account suspend verify immediately...
+4	0	hey run late today traffic crazyyyy reach offi...
+X = data['text']
+Y = data['label']
+type(Y)
+pandas.core.series.Series
+type(X)
+pandas.core.series.Series
+def embedding(text):
+    doc = nlp(text)
+    return doc.vector
+x_vec = X.apply(embedding)
+import numpy as np
+
+X_vec = np.vstack(x_vec)
+type(x_train)
+numpy.ndarray
+from sklearn.model_selection import train_test_split
+ x_train, x_test, y_train, y_test = train_test_split(X_vec, Y, test_size=0.4, random_state=2)
+x_train.shape
+(31, 300)
+y_train.shape
+(31,)
+x_test.shape
+(21, 300)
+y_test.shape
+(21,)
+x_train
+array([[-2.39684016e-01,  2.35950902e-01, -4.67636213e-02, ...,
+        -1.14882730e-01, -1.02348641e-01,  1.48802623e-01],
+       [-1.70926005e-01,  1.89958706e-01,  4.73130047e-02, ...,
+        -9.50731039e-02,  3.19017991e-02,  7.16838092e-02],
+       [-3.94611172e-02, -6.69631688e-03,  4.07416672e-02, ...,
+         1.50704449e-02, -3.12920988e-01,  1.68243334e-01],
+       ...,
+       [ 9.66283828e-02,  1.16062246e-01,  1.04624376e-01, ...,
+        -5.53298742e-02, -2.23020256e-01,  7.83924982e-02],
+       [ 1.33406505e-01,  1.12035647e-01, -2.35542640e-01, ...,
+        -2.23599121e-01, -7.90087581e-02,  7.33986273e-02],
+       [-1.40797971e-02, -1.22994184e-04, -1.17624000e-01, ...,
+         5.02491966e-02, -1.48424596e-01,  1.48417011e-01]], dtype=float32)
+x_train.shape
+(31, 300)
+y_train.shape
+(31,)
+x_train
+array([[-2.39684016e-01,  2.35950902e-01, -4.67636213e-02, ...,
+        -1.14882730e-01, -1.02348641e-01,  1.48802623e-01],
+       [-1.70926005e-01,  1.89958706e-01,  4.73130047e-02, ...,
+        -9.50731039e-02,  3.19017991e-02,  7.16838092e-02],
+       [-3.94611172e-02, -6.69631688e-03,  4.07416672e-02, ...,
+         1.50704449e-02, -3.12920988e-01,  1.68243334e-01],
+       ...,
+       [ 9.66283828e-02,  1.16062246e-01,  1.04624376e-01, ...,
+        -5.53298742e-02, -2.23020256e-01,  7.83924982e-02],
+       [ 1.33406505e-01,  1.12035647e-01, -2.35542640e-01, ...,
+        -2.23599121e-01, -7.90087581e-02,  7.33986273e-02],
+       [-1.40797971e-02, -1.22994184e-04, -1.17624000e-01, ...,
+         5.02491966e-02, -1.48424596e-01,  1.48417011e-01]], dtype=float32)
+y_train
+28    0
+35    1
+16    0
+2     0
+25    1
+19    1
+6     0
+14    0
+33    1
+24    0
+5     1
+41    1
+4     0
+3     1
+20    0
+26    0
+46    0
+21    1
+44    0
+31    1
+34    0
+7     1
+51    1
+11    1
+18    0
+43    1
+22    0
+8     0
+45    1
+15    1
+40    0
+Name: label, dtype: int64
+type(x_train)
+numpy.ndarray
+type(y_train)
+pandas.core.series.Series
+from sklearn.svm import LinearSVC
+model = LinearSVC()
+model.fit(x_train,y_train)
+LinearSVC()
+In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook.
+On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.
+y_predict = model.predict(x_test)
+y_predict
+array([1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0])
+from sklearn.metrics import accuracy_score
+accuracy_score(y_test,y_predict )
+1.0
+new_text = "Congratulations! You won a lottery."
+X_new = embedding(new_text).reshape(1, -1) 
+new_pred = model.predict(X_new)
+new_pred
+array([0])
+le.inverse_transform(new_pred)
+array(['ham'], dtype=object)
+ 
